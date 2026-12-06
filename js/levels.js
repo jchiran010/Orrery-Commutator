@@ -11,6 +11,7 @@
     {
       id: 1,
       name: 'Orbital Training',
+      difficulty: 'Training',
       subtitle: 'Learn ring rotation, basic commutator switches, and core targeting',
       timeLimit: 95,
       parTime: 42,
@@ -104,6 +105,7 @@
     {
       id: 2,
       name: 'Mechanical Arena',
+      difficulty: 'Intermediate',
       subtitle: 'Multiple rings, moving gear obstacles, and timed chrono switches',
       timeLimit: 120,
       parTime: 58,
@@ -217,6 +219,7 @@
     {
       id: 3,
       name: 'Cosmic Championship',
+      difficulty: 'Championship',
       subtitle: 'Interconnected orbital paths, dual polarity locks, and the Grand Vault',
       timeLimit: 150,
       parTime: 80,
@@ -387,6 +390,7 @@
     return {
       levelId: cloned.id,
       name: cloned.name,
+      difficulty: cloned.difficulty,
       subtitle: cloned.subtitle,
       timeLimit: cloned.timeLimit,
       timeRemaining: cloned.timeLimit,
