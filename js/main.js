@@ -87,7 +87,7 @@
       card.className = 'level-card';
       card.innerHTML = `
         <div>
-          <div class="level-card-num">LEVEL ${lvl.id}</div>
+          <div class="level-card-num">LEVEL ${lvl.id} • ${(lvl.difficulty || 'Arena').toUpperCase()}</div>
           <h3>${lvl.name}</h3>
           <p>${lvl.subtitle}</p>
         </div>
@@ -804,6 +804,12 @@
   document.getElementById('btn-gameover-menu').addEventListener('click', () => {
     Audio.playClick();
     showScreen('menu');
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && appState.mode === 'playing') {
+      pauseGame();
+    }
   });
 
   updateMuteButtons();
