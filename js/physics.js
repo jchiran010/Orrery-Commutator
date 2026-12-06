@@ -8,12 +8,24 @@
 
   const TAU = Math.PI * 2;
 
+  /**
+   * Normalize an angle in radians into the canonical [0, 2π) range.
+   * @param {number} a
+   * @returns {number}
+   */
   function normAngle(a) {
     let res = a % TAU;
     if (res < 0) res += TAU;
     return res;
   }
 
+  /**
+   * Check whether a given angle lies inside a possibly wrap-around circular arc [start, end].
+   * @param {number} angle
+   * @param {number} start
+   * @param {number} end
+   * @returns {boolean}
+   */
   function isAngleInArc(angle, start, end) {
     const a = normAngle(angle);
     const s = normAngle(start);
@@ -24,6 +36,13 @@
     return a >= s || a <= e;
   }
 
+  /**
+   * Clamp a numeric value within [min, max].
+   * @param {number} val
+   * @param {number} min
+   * @param {number} max
+   * @returns {number}
+   */
   function clamp(val, min, max) {
     return Math.max(min, Math.min(max, val));
   }
@@ -262,6 +281,13 @@
             // Rolling friction drag from ring rotation
             ball.vx += tx * ringTangentialV * 0.035;
             ball.vy += ty * ringTangentialV * 0.035;
+          }
+
+          // Anti-pinch safety: ensure the ball stays inside the outer containment wall
+          const postDist = Math.hypot(ball.x, ball.y);
+          if (postDist > maxArenaR && postDist > 0) {
+            ball.x = (ball.x / postDist) * maxArenaR;
+            ball.y = (ball.y / postDist) * maxArenaR;
           }
         } else {
           // Smooth rounded brass end-caps on open gap borders
