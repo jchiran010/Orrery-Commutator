@@ -454,10 +454,15 @@
       const { target } = state;
       const pulse = 1 + 0.08 * Math.sin(timeSec * 4.5);
 
-      // Outer energy vortex
+      // Outer energy vortex (accented by arena tier)
       const glow = ctx.createRadialGradient(target.x, target.y, 4, target.x, target.y, target.r * 1.9);
+      const midGlow = state.levelId === 3
+        ? 'rgba(255, 209, 102, 0.36)'
+        : state.levelId === 2
+          ? 'rgba(72, 216, 255, 0.35)'
+          : 'rgba(28, 175, 255, 0.35)';
       glow.addColorStop(0, 'rgba(130, 245, 255, 0.88)');
-      glow.addColorStop(0.45, 'rgba(28, 175, 255, 0.35)');
+      glow.addColorStop(0.45, midGlow);
       glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = glow;
       ctx.beginPath();
@@ -739,6 +744,20 @@
       ctx.beginPath();
       ctx.arc(ball.x, ball.y, ball.r * 2.1, 0, TAU);
       ctx.fill();
+
+      // Kinetic Pulse readiness indicator ring when charged
+      if (ball.launched && state.pulseCooldown <= 0) {
+        ctx.save();
+        ctx.translate(ball.x, ball.y);
+        ctx.rotate(timeSec * 3.2);
+        ctx.strokeStyle = 'rgba(124, 232, 255, 0.65)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.arc(0, 0, ball.r + 5, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Energy Ball sphere
       const grad = ctx.createRadialGradient(
