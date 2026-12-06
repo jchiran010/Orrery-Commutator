@@ -157,6 +157,14 @@ html, body {
   transform: translateY(1px);
 }
 
+.btn:focus-visible,
+.ring-btn:focus-visible,
+#game-canvas:focus-visible {
+  outline: 2px solid var(--cyan-glow);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(72, 232, 255, 0.22);
+}
+
 .btn-lg {
   padding: 14px 22px;
   font-size: 16px;
@@ -706,5 +714,17 @@ kbd {
 
   .hud-bar {
     flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-emblem {
+    animation: none;
+  }
+
+  .btn,
+  .level-card,
+  .pulse-bar-fill {
+    transition: none;
   }
 }
