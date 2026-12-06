@@ -202,5 +202,18 @@
     }
   }
 
-  global.OrreryAudio = new SoundEngine();
+  const audioInstance = new SoundEngine();
+
+  if (typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (!audioInstance.ctx) return;
+      if (document.hidden) {
+        audioInstance.ctx.suspend().catch(() => {});
+      } else if (!audioInstance.muted) {
+        audioInstance.ctx.resume().catch(() => {});
+      }
+    });
+  }
+
+  global.OrreryAudio = audioInstance;
 })(typeof window !== 'undefined' ? window : globalThis);
