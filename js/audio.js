@@ -20,6 +20,10 @@
       this.lastBounceAt = 0;
     }
 
+    /**
+     * Lazily initialize or resume the Web Audio API context.
+     * @returns {boolean}
+     */
     init() {
       if (this.ctx) {
         if (this.ctx.state === 'suspended') {
@@ -106,6 +110,16 @@
       this.playTone(780, 0.16, 'triangle', 0.16, 1040);
     }
 
+    /**
+     * Play a subtle ascending harmonic chime when combo multiplier rises.
+     * @param {number} multiplier
+     */
+    playComboUp(multiplier = 2) {
+      if (!this.ctx || this.muted) return;
+      const base = 520 + Math.min(5, Math.max(1, multiplier)) * 110;
+      this.playTone(base, 0.12, 'sine', 0.15, base * 1.25);
+    }
+
     playCollectGem() {
       this.init();
       this.playTone(740, 0.1, 'sine', 0.22, 987);
@@ -171,7 +185,7 @@
       if (this.musicPlaying) return;
       if (!this.init()) return;
       this.musicPlaying = true;
-      const scale = [146.83, 174.61, 220.0, 261.63, 293.66, 349.23, 293.66, 220.0]; // D minor celestial clockwork
+      const scale = [146.83, 174.61, 220.0, 261.63, 293.66, 349.23, 293.66, 220.0];
       const bass = [73.42, 73.42, 87.31, 65.41];
 
       const tick = () => {
