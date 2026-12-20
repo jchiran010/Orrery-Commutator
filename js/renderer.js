@@ -122,7 +122,6 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, this.logicalSize, this.logicalSize);
 
-      // Subtle nebula wash
       const neb = ctx.createRadialGradient(this.cx - 120, this.cy - 90, 20, this.cx - 120, this.cy - 90, 260);
       neb.addColorStop(0, 'rgba(42, 168, 255, 0.09)');
       neb.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -135,7 +134,6 @@
       ctx.fillStyle = neb2;
       ctx.fillRect(0, 0, this.logicalSize, this.logicalSize);
 
-      // Twinkling stars
       for (let i = 0; i < this.stars.length; i++) {
         const s = this.stars[i];
         const a = s.alpha * (0.65 + 0.35 * Math.sin(timeSec * s.speed + s.phase));
@@ -145,7 +143,6 @@
         ctx.fill();
       }
 
-      // Faint astrolabe degree grid behind arena
       ctx.save();
       ctx.translate(this.cx, this.cy);
       ctx.strokeStyle = 'rgba(212, 160, 57, 0.07)';
@@ -178,7 +175,6 @@
       }
       ctx.restore();
 
-      // Subtle guide tracks between rings
       state.rings.forEach((ring) => {
         ctx.strokeStyle = 'rgba(72, 216, 255, 0.06)';
         ctx.lineWidth = 1;
@@ -192,14 +188,12 @@
 
     drawArenaOuterFrame(ctx, state) {
       const r = state.arenaRadius;
-      // Outer glowing rim
       ctx.strokeStyle = 'rgba(72, 216, 255, 0.18)';
       ctx.lineWidth = 18;
       ctx.beginPath();
       ctx.arc(0, 0, r + 9, 0, TAU);
       ctx.stroke();
 
-      // Heavy bronze ring casing
       const rimGrad = ctx.createLinearGradient(-r, -r, r, r);
       rimGrad.addColorStop(0, '#f3ca6d');
       rimGrad.addColorStop(0.5, '#a87025');
@@ -210,7 +204,6 @@
       ctx.arc(0, 0, r + 6, 0, TAU);
       ctx.stroke();
 
-      // Degree ticks on outer bezel
       for (let i = 0; i < 72; i++) {
         const a = (i / 72) * TAU;
         const inner = i % 6 === 0 ? r + 1 : r + 4;
@@ -224,7 +217,6 @@
     }
 
     drawConduits(ctx, state, timeSec) {
-      // Draw glowing energy conduits connecting each switch to its gated ring gap
       state.switches.forEach((sw) => {
         const swPos = global.OrreryPhysics.getSwitchWorldPos(sw, state.rings);
         state.rings.forEach((ring) => {
@@ -262,7 +254,6 @@
         const wallHalf = ring.wallHalf || 7;
         const r = ring.radius;
 
-        // Build solid arc segments by finding all currently-open gaps
         const openGaps = ring.gaps
           .filter((g) => global.OrreryPhysics.getGapState(g, gates))
           .map((g) => ({
@@ -270,7 +261,6 @@
             end: global.OrreryPhysics.normAngle(g.end + ring.angle),
           }));
 
-        // Selection aura
         if (isSelected) {
           ctx.save();
           ctx.strokeStyle = 'rgba(72, 216, 255, 0.25)';
@@ -281,11 +271,9 @@
           ctx.restore();
         }
 
-        // Compute solid arcs between open gaps (sample or analytic)
         const solidArcs = this.computeSolidArcs(openGaps);
 
         solidArcs.forEach((arc) => {
-          // Dark bronze bevel
           ctx.strokeStyle = '#3c250a';
           ctx.lineWidth = wallHalf * 2 + 2;
           ctx.lineCap = 'round';
@@ -293,7 +281,6 @@
           ctx.arc(0, 0, r, arc.start, arc.end);
           ctx.stroke();
 
-          // Metallic brass body
           ctx.strokeStyle = isSelected ? '#ffd875' : ring.color || '#d49a3a';
           ctx.lineWidth = wallHalf * 2 - 2;
           ctx.lineCap = 'round';
@@ -301,7 +288,6 @@
           ctx.arc(0, 0, r, arc.start, arc.end);
           ctx.stroke();
 
-          // Specular highlight ridge
           ctx.strokeStyle = isSelected ? 'rgba(255, 252, 224, 0.85)' : 'rgba(255, 232, 168, 0.5)';
           ctx.lineWidth = 2.5;
           ctx.lineCap = 'round';
@@ -310,7 +296,6 @@
           ctx.stroke();
         });
 
-        // Draw closed mechanical shutters & open gap indicators
         ring.gaps.forEach((gap) => {
           const s = gap.start + ring.angle;
           const e = gap.end + ring.angle;
@@ -318,7 +303,6 @@
 
           if (!isOpen && gap.gateId) {
             const gate = gates[gap.gateId];
-            // Closed plasma-brass barrier shutter
             ctx.save();
             ctx.strokeStyle = 'rgba(255, 110, 64, 0.85)';
             ctx.lineWidth = 6;
@@ -328,7 +312,6 @@
             ctx.stroke();
             ctx.restore();
 
-            // Gate lock icon dot in middle
             const mid = (s + e) * 0.5;
             ctx.fillStyle = '#ff6b4a';
             ctx.beginPath();
@@ -340,7 +323,6 @@
               ctx.stroke();
             }
           } else {
-            // Glowing cyan portal frame at open gap edges
             [s, e].forEach((edgeAngle) => {
               const ex = Math.cos(edgeAngle) * r;
               const ey = Math.sin(edgeAngle) * r;
@@ -350,7 +332,6 @@
               ctx.fill();
             });
 
-            // Timed gate countdown arc indicator
             if (gap.gateId && gates[gap.gateId] && gates[gap.gateId].timed) {
               const gate = gates[gap.gateId];
               const ratio = Math.max(0, gate.remaining / gate.duration);
@@ -364,7 +345,6 @@
           }
         });
 
-        // Rivets along solid ring sections
         for (let t = 0; t < 16; t++) {
           const localA = (t / 16) * TAU;
           let insideOpen = false;
@@ -384,7 +364,6 @@
           ctx.fill();
         }
 
-        // Ring number badge at local angle 0
         const badgeAngle = ring.angle;
         const bx = Math.cos(badgeAngle) * r;
         const by = Math.sin(badgeAngle) * r;
@@ -415,7 +394,6 @@
 
     computeSolidArcs(openGaps) {
       if (!openGaps.length) return [{ start: 0, end: TAU }];
-      // Normalize gaps that wrap across 2*PI into [0, TAU] pieces
       const intervals = [];
       openGaps.forEach((g) => {
         if (g.start <= g.end) {
@@ -453,8 +431,8 @@
     drawTargetCore(ctx, state, timeSec) {
       const { target } = state;
       const pulse = 1 + 0.08 * Math.sin(timeSec * 4.5);
+      const allSwitchesOpen = state.switches.length > 0 && state.switches.every((sw) => sw.active);
 
-      // Outer energy vortex (accented by arena tier)
       const glow = ctx.createRadialGradient(target.x, target.y, 4, target.x, target.y, target.r * 1.9);
       const midGlow = state.levelId === 3
         ? 'rgba(255, 209, 102, 0.36)'
@@ -469,7 +447,17 @@
       ctx.arc(target.x, target.y, target.r * 1.9, 0, TAU);
       ctx.fill();
 
-      // Rotating astrolabe target rings
+      if (allSwitchesOpen) {
+        ctx.save();
+        ctx.translate(target.x, target.y);
+        ctx.strokeStyle = `rgba(255, 226, 154, ${(0.35 + 0.25 * Math.sin(timeSec * 6)).toFixed(3)})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, target.r * 1.24, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       ctx.save();
       ctx.translate(target.x, target.y);
       ctx.rotate(timeSec * 0.9);
@@ -492,7 +480,6 @@
       ctx.stroke();
       ctx.restore();
 
-      // Bright core orb
       const coreGrad = ctx.createRadialGradient(-4, -4, 2, 0, 0, target.r * 0.45);
       coreGrad.addColorStop(0, '#ffffff');
       coreGrad.addColorStop(0.6, '#48e8ff');
@@ -517,7 +504,6 @@
         ctx.save();
         ctx.translate(pos.x, pos.y);
 
-        // Glow ring
         if (isActive || sw.flash > 0) {
           ctx.fillStyle = isActive ? 'rgba(72, 238, 255, 0.25)' : 'rgba(255, 209, 102, 0.35)';
           ctx.beginPath();
@@ -525,7 +511,6 @@
           ctx.fill();
         }
 
-        // Brass housing
         ctx.fillStyle = isActive ? '#0d3f5e' : '#3a2409';
         ctx.strokeStyle = isActive ? '#48e8ff' : '#ffd166';
         ctx.lineWidth = 3;
@@ -534,7 +519,6 @@
         ctx.fill();
         ctx.stroke();
 
-        // Timed progress ring
         if (sw.timed && gate && gate.open) {
           const ratio = Math.max(0, gate.remaining / gate.duration);
           ctx.strokeStyle = ratio < 0.28 ? '#ff6b4a' : '#7ce8ff';
@@ -543,7 +527,6 @@
           ctx.arc(0, 0, sw.r + 5, -Math.PI / 2, -Math.PI / 2 + TAU * ratio);
           ctx.stroke();
         } else if (!isActive) {
-          // Subtle pulse invitation
           const pr = sw.r + 3 + 2.5 * Math.sin(timeSec * 5);
           ctx.strokeStyle = 'rgba(255, 209, 102, 0.4)';
           ctx.lineWidth = 1.5;
@@ -552,7 +535,6 @@
           ctx.stroke();
         }
 
-        // Label
         ctx.fillStyle = isActive ? '#a6f6ff' : '#ffe59c';
         ctx.font = 'bold 10px "Segoe UI", sans-serif';
         ctx.textAlign = 'center';
@@ -646,7 +628,6 @@
         ctx.translate(pos.x, pos.y);
         ctx.rotate(timeSec * (obs.hazard ? -2.8 : 1.4));
 
-        // Gear teeth
         const teeth = obs.hazard ? 8 : 10;
         ctx.fillStyle = obs.hazard ? '#ff4646' : '#a86b24';
         for (let i = 0; i < teeth; i++) {
@@ -657,7 +638,6 @@
           ctx.restore();
         }
 
-        // Core circle
         const g = ctx.createRadialGradient(-3, -3, 2, 0, 0, obs.r);
         if (obs.hazard) {
           g.addColorStop(0, '#ffd4d4');
@@ -688,7 +668,6 @@
       ctx.save();
       ctx.translate(lx, ly);
 
-      // Brass launcher mount
       ctx.fillStyle = '#3c250a';
       ctx.strokeStyle = '#ffd166';
       ctx.lineWidth = 2.5;
@@ -697,7 +676,6 @@
       ctx.fill();
       ctx.stroke();
 
-      // If waiting to launch, show animated trajectory arrow
       if (!ball.launched) {
         const dir = Math.atan2(launcher.vy, launcher.vx);
         ctx.rotate(dir);
@@ -718,7 +696,6 @@
     drawBall(ctx, state, timeSec) {
       const { ball } = state;
 
-      // Energy trail
       for (let i = 0; i < ball.trail.length; i++) {
         const t = ball.trail[i];
         const ratio = (i + 1) / ball.trail.length;
@@ -728,7 +705,6 @@
         ctx.fill();
       }
 
-      // Invulnerability flicker
       if (ball.invuln > 0 && Math.floor(timeSec * 16) % 2 === 0) {
         ctx.save();
         ctx.globalAlpha = 0.45;
@@ -736,7 +712,6 @@
         ctx.save();
       }
 
-      // Outer plasma halo
       const halo = ctx.createRadialGradient(ball.x, ball.y, 2, ball.x, ball.y, ball.r * 2.1);
       halo.addColorStop(0, 'rgba(130, 245, 255, 0.75)');
       halo.addColorStop(1, 'rgba(20, 130, 255, 0)');
@@ -745,7 +720,6 @@
       ctx.arc(ball.x, ball.y, ball.r * 2.1, 0, TAU);
       ctx.fill();
 
-      // Kinetic Pulse readiness indicator ring when charged
       if (ball.launched && state.pulseCooldown <= 0) {
         ctx.save();
         ctx.translate(ball.x, ball.y);
@@ -759,7 +733,18 @@
         ctx.restore();
       }
 
-      // Energy Ball sphere
+      const speed = Math.hypot(ball.vx, ball.vy);
+      if (ball.launched && speed > 40) {
+        const nx = ball.vx / speed;
+        const ny = ball.vy / speed;
+        ctx.strokeStyle = 'rgba(255, 232, 168, 0.75)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(ball.x + nx * (ball.r + 2), ball.y + ny * (ball.r + 2));
+        ctx.lineTo(ball.x + nx * (ball.r + 10), ball.y + ny * (ball.r + 10));
+        ctx.stroke();
+      }
+
       const grad = ctx.createRadialGradient(
         ball.x - ball.r * 0.35,
         ball.y - ball.r * 0.35,
