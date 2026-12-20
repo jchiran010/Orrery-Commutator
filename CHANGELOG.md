@@ -2,6 +2,14 @@
 
 All notable changes to **Orrery Commutator** are documented in this file.
 
+## [1.1.0] - 2026-12-20
+
+### Added
+- MIT `LICENSE`, `package.json` (`npm test`), and automated GitHub Actions verification workflow (`.github/workflows/verify.yml`).
+- `OrreryStorage.getSummaryStats()` summary helper and JSDoc annotations across storage and audio modules.
+- Ascending harmonic combo multiplier cue (`playComboUp`), ball trajectory velocity vector cue, and golden core unlock shimmer when all switches are active.
+- Expanded `tests/verify.js` checks for pulse cooldown, summary stats, and CI/package metadata, plus `aria-pressed` mute state sync and ring-switch null guards.
+
 ## [1.0.0] - 2026-12-06
 
 ### Added
