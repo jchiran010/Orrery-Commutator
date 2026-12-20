@@ -29,12 +29,12 @@
   const renderer = new RendererClass(canvas);
 
   const appState = {
-    mode: 'menu', // 'menu' | 'playing' | 'paused' | 'ended'
+    mode: 'menu',
     currentLevelId: 1,
     levelState: null,
     campaignScores: { 1: 0, 2: 0, 3: 0 },
     keys: new Set(),
-    holdRotateDir: 0, // -1 CCW, +1 CW from UI buttons
+    holdRotateDir: 0,
     drag: {
       active: false,
       ringIndex: -1,
@@ -45,7 +45,6 @@
     lastTimerBeep: -1,
   };
 
-  // UI Helpers
   function showScreen(name) {
     Object.keys(screens).forEach((k) => {
       screens[k].classList.toggle('active', k === name);
@@ -65,8 +64,12 @@
   function updateMuteButtons() {
     const label = Audio.muted ? 'Audio: OFF' : 'Audio: ON';
     const hudLabel = Audio.muted ? 'Unmute' : 'Mute';
-    document.getElementById('btn-menu-mute').textContent = label;
-    document.getElementById('btn-hud-mute').textContent = hudLabel;
+    const menuBtn = document.getElementById('btn-menu-mute');
+    const hudBtn = document.getElementById('btn-hud-mute');
+    menuBtn.textContent = label;
+    hudBtn.textContent = hudLabel;
+    menuBtn.setAttribute('aria-pressed', String(Audio.muted));
+    hudBtn.setAttribute('aria-pressed', String(Audio.muted));
   }
 
   function formatTime(sec) {
@@ -164,7 +167,6 @@
     container.innerHTML = html;
   }
 
-  // Gameplay Setup
   function startLevel(levelId) {
     Audio.init();
     Audio.startMusic();
@@ -403,7 +405,6 @@
     overlays.gameover.classList.remove('hidden');
   }
 
-  // Main Animation Loop
   function gameLoop(now) {
     appState.rafId = requestAnimationFrame(gameLoop);
     const rawDt = (now - appState.lastFrameTime) / 1000;
@@ -414,7 +415,6 @@
     if (!state || !screens.game.classList.contains('active')) return;
 
     if (appState.mode === 'playing') {
-      // Update timer
       if (state.ball.launched) {
         state.timeRemaining -= dt;
         state.elapsedTime += dt;
@@ -433,7 +433,6 @@
         }
       }
 
-      // Combo decay
       if (state.comboTimer > 0) {
         state.comboTimer -= dt;
         if (state.comboTimer <= 0) {
@@ -441,7 +440,6 @@
         }
       }
 
-      // Keyboard / UI button ring rotation
       let rotDir = appState.holdRotateDir;
       if (appState.keys.has('KeyA') || appState.keys.has('ArrowLeft') || appState.keys.has('KeyQ')) rotDir -= 1;
       if (appState.keys.has('KeyD') || appState.keys.has('ArrowRight') || appState.keys.has('KeyE')) rotDir += 1;
@@ -458,7 +456,6 @@
         }
       });
 
-      // Step physics
       Physics.stepPhysics(state, dt, {
         onBounce(intensity, x, y) {
           Audio.playBounce(intensity);
@@ -467,9 +464,13 @@
           }
         },
         onBumper(bmp) {
+          const prevMult = state.multiplier;
           Audio.playBumper();
           state.comboTimer = 4.0;
           state.multiplier = Math.min(5, state.multiplier + 1);
+          if (state.multiplier > prevMult && Audio.playComboUp) {
+            Audio.playComboUp(state.multiplier);
+          }
           const pts = bmp.points * state.multiplier;
           state.score += pts;
           renderer.spawnParticles(bmp.x, bmp.y, '#ffe29a', 14, 160);
@@ -526,7 +527,6 @@
         },
       });
 
-      // Record ball trail
       if (state.ball.launched) {
         state.ball.trail.push({ x: state.ball.x, y: state.ball.y });
         if (state.ball.trail.length > 14) state.ball.trail.shift();
@@ -543,7 +543,6 @@
     renderer.render(state, now / 1000);
   }
 
-  // Pointer / Mouse Ring Dragging
   function getCanvasCenteredPos(evt) {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
@@ -560,13 +559,11 @@
     const pos = getCanvasCenteredPos(evt);
     const dist = Math.hypot(pos.x, pos.y);
 
-    // Clicking the launcher / ball when not launched fires it
     if (!state.ball.launched && Math.hypot(pos.x - state.ball.x, pos.y - state.ball.y) < 34) {
       triggerPrimaryAction();
       return;
     }
 
-    // Find closest ring within 44px
     let bestIdx = -1;
     let bestDiff = 44;
     state.rings.forEach((ring, idx) => {
@@ -616,7 +613,6 @@
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
 
-  // Keyboard Controls
   window.addEventListener('keydown', (evt) => {
     if (['ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(evt.code) && screens.game.classList.contains('active')) {
       evt.preventDefault();
@@ -630,7 +626,7 @@
       return;
     }
 
-    if (!screens.game.classList.contains('active')) return;
+    if (!screens.game.classList.contains('active') || !appState.levelState) return;
 
     if (evt.code === 'Space') {
       triggerPrimaryAction();
@@ -662,7 +658,6 @@
     appState.keys.delete(evt.code);
   });
 
-  // Hold-button rotation
   function bindHoldButton(btnId, dir) {
     const btn = document.getElementById(btnId);
     const startHold = () => {
@@ -681,7 +676,6 @@
   bindHoldButton('btn-rot-ccw', -1);
   bindHoldButton('btn-rot-cw', 1);
 
-  // Wire UI Buttons
   document.getElementById('btn-start-game').addEventListener('click', () => {
     Audio.playClick();
     appState.campaignScores = { 1: 0, 2: 0, 3: 0 };
@@ -745,7 +739,6 @@
     showScreen('menu');
   });
 
-  // Pause overlay buttons
   document.getElementById('btn-resume').addEventListener('click', () => {
     Audio.playClick();
     resumeGame();
@@ -763,7 +756,6 @@
     showScreen('menu');
   });
 
-  // Complete overlay buttons
   document.getElementById('btn-next-level').addEventListener('click', () => {
     Audio.playClick();
     startLevel(Math.min(3, appState.currentLevelId + 1));
@@ -777,7 +769,6 @@
     showScreen('levels');
   });
 
-  // Championship overlay buttons
   document.getElementById('btn-champ-play-again').addEventListener('click', () => {
     Audio.playClick();
     appState.campaignScores = { 1: 0, 2: 0, 3: 0 };
@@ -792,7 +783,6 @@
     showScreen('menu');
   });
 
-  // Game Over overlay buttons
   document.getElementById('btn-retry-level').addEventListener('click', () => {
     Audio.playClick();
     startLevel(appState.currentLevelId);
