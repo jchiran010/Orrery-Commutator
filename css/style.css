@@ -540,6 +540,7 @@ kbd {
   background: rgba(255, 255, 255, 0.04);
   padding: 6px 9px;
   border-radius: 8px;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .obj-item.done {
@@ -584,6 +585,10 @@ kbd {
 .btn-pulse {
   width: 100%;
   padding: 12px;
+}
+
+.btn-pulse:hover {
+  box-shadow: 0 4px 20px rgba(72, 232, 255, 0.42);
 }
 
 .pulse-bar-wrap {
@@ -724,6 +729,7 @@ kbd {
 
   .btn,
   .level-card,
+  .obj-item,
   .pulse-bar-fill {
     transition: none;
   }
