@@ -1,16 +1,15 @@
-# Orrery Commutator Verification Tests
+# Verification Suite (G0707 Orrery Commutator)
 
-Run the automated verification suite from the repository root:
+Run from the repository root with:
 
 ```bash
 npm test
-# or directly:
-node tests/verify.js
 ```
 
-## Checks Performed
-1. Required project files, CI workflow, and SVG assets existence.
-2. JavaScript syntax validation across all 6 modules (`audio.js`, `storage.js`, `physics.js`, `levels.js`, `renderer.js`, `main.js`).
-3. Exact 3-level structure and difficulty metadata validation.
-4. Full 60 Hz physics simulation solving Levels 1, 2, and 3 end-to-end.
-5. Kinetic pulse cooldown guard, timed gate auto-reset, and `OrreryStorage` summary stats persistence.
+## Checks Covered (`tests/verify.js`)
+1. Presence of all required HTML, CSS, JS, and SVG files.
+2. Exact 2-level G0707 specification (Level 1 without cycling retrograde arms; Level 2 with cycling retrograde planetary arms).
+3. Simulated 60 Hz winning clears for both Level 1 and Level 2 reaching 100% DC Charge with full crystal integrity.
+4. Tilting beam fall-off lose state verification.
+5. Retrograde planetary arm brush collision and integrity loss verification.
+6. LocalStorage 2-level scoreboard and medal calculation persistence.
