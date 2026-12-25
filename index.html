@@ -9,7 +9,6 @@
 </head>
 <body>
   <div id="app">
-    <!-- MAIN MENU -->
     <section id="screen-menu" class="screen active">
       <div class="menu-panel glass-panel">
         <div class="brand-header">
@@ -26,6 +25,7 @@
           <button id="btn-play" class="btn btn-primary btn-lg">Start Game</button>
           <button id="btn-levels" class="btn btn-secondary">Select Level (5)</button>
           <button id="btn-instructions" class="btn btn-secondary">How To Play</button>
+          <a id="btn-walkthrough" href="walkthrough.html" class="btn btn-secondary">Walkthrough Videos</a>
         </div>
         <div class="stats-strip">
           <div class="stat-box">
@@ -48,7 +48,6 @@
       </div>
     </section>
 
-    <!-- LEVEL SELECT -->
     <section id="screen-levels" class="screen">
       <div class="sub-panel glass-panel">
         <div class="sub-header">
@@ -62,7 +61,6 @@
       </div>
     </section>
 
-    <!-- INSTRUCTIONS -->
     <section id="screen-instructions" class="screen">
       <div class="sub-panel glass-panel">
         <div class="sub-header">
@@ -70,7 +68,10 @@
             <p class="eyebrow">OPERATOR MANUAL</p>
             <h2>Epicycle-Arm Commutator Guide</h2>
           </div>
-          <button id="btn-back-instructions" class="btn btn-secondary">Back to Menu</button>
+          <div class="console-group">
+            <a href="walkthrough.html" class="btn btn-primary">Watch Level Videos</a>
+            <button id="btn-back-instructions" class="btn btn-secondary">Back to Menu</button>
+          </div>
         </div>
         <div class="guide-grid">
           <div class="guide-card">
@@ -93,7 +94,6 @@
       </div>
     </section>
 
-    <!-- GAMEPLAY SCREEN -->
     <section id="screen-game" class="screen">
       <header class="hud-bar glass-panel">
         <div class="hud-left">
@@ -125,7 +125,6 @@
         <div class="canvas-shell glass-panel">
           <canvas id="game-canvas" width="900" height="900"></canvas>
 
-          <!-- PAUSE OVERLAY -->
           <div id="overlay-pause" class="overlay">
             <div class="modal glass-panel">
               <p class="eyebrow">SIMULATION PAUSED</p>
@@ -139,7 +138,6 @@
             </div>
           </div>
 
-          <!-- LEVEL WIN OVERLAY -->
           <div id="overlay-win" class="overlay">
             <div class="modal glass-panel">
               <p class="eyebrow">DIRECT CURRENT STABILIZED</p>
@@ -159,7 +157,6 @@
             </div>
           </div>
 
-          <!-- FINALE CHAMPIONSHIP VICTORY OVERLAY -->
           <div id="overlay-championship" class="overlay">
             <div class="modal glass-panel">
               <p class="eyebrow">ORRERY COMMUTATOR CHAMPION</p>
@@ -176,7 +173,6 @@
             </div>
           </div>
 
-          <!-- GAME OVER OVERLAY -->
           <div id="overlay-gameover" class="overlay">
             <div class="modal glass-panel">
               <p class="eyebrow">CIRCUIT FAULT</p>
