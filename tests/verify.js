@@ -1,7 +1,5 @@
 /**
  * Automated Node.js verification suite for G0707 Orrery Commutator (5 levels).
- * Validates all 5 levels, DC commutation, retrograde collisions,
- * tilting beam crystal balance, win/lose conditions, and storage persistence.
  */
 'use strict';
 
@@ -50,6 +48,7 @@ function runSuite() {
 
   const requiredFiles = [
     'index.html',
+    'walkthrough.html',
     'css/style.css',
     'js/storage.js',
     'js/audio.js',
@@ -57,6 +56,7 @@ function runSuite() {
     'js/physics.js',
     'js/renderer.js',
     'js/main.js',
+    'js/walkthrough.js',
     'assets/favicon.svg',
     'assets/orrery-emblem.svg',
   ];
